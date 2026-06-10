@@ -57,75 +57,7 @@ ITEMS = [
 STORES = ["Evington", "Granby", "Coventry", "Derby", "Nottingham", "Birmingham"]
 
 # In-memory orders dict (store: {item_id: quantity})
-# Initialized with the quantities from the spreadsheet
-INITIAL_ORDERS = {
-    "Evington": {
-        "tacos_1kg": 5,
-        "nachos_500g": 10,
-        "chipotle": 2,
-        "maggie_masala": 1,
-        "apple_pie": 6,
-        "mango_tin": 6,
-        "jarritos_lime": 1,
-        "jarritos_mango": 1,
-        "jarritos_mandarin": 1,
-        "jarritos_pineapple": 1,
-        "jarritos_strawberry": 1,
-        "griddle_cleaner": 1
-    },
-    "Granby": {
-        "tacos_1kg": 85,
-        "nachos_500g": 15,
-        "chipotle": 2,
-        "salsa": 1,
-        "apple_pie": 10,
-        "mango_tin": 10,
-        "caramel_sauce": 1,
-        "berria_marination": 2,
-        "jarritos_lime": 1,
-        "jarritos_mango": 1,
-        "jarritos_cola": 1,
-        "jarritos_mandarin": 1,
-        "jarritos_pineapple": 1
-    },
-    "Coventry": {},
-    "Derby": {
-        "tacos_1kg": 85,
-        "salsa": 1,
-        "mango_tin": 4,
-        "jarritos_lime": 2,
-        "jarritos_guava": 2,
-        "jarritos_mango": 2,
-        "jarritos_cola": 2,
-        "jarritos_mandarin": 2,
-        "jarritos_pineapple": 2,
-        "jarritos_strawberry": 2,
-        "griddle_cleaner": 1
-    },
-    "Nottingham": {
-        "tacos_1kg": 72,
-        "nachos_500g": 30,
-        "valentina": 1,
-        "chipotle": 3,
-        "salsa": 2,
-        "apple_pie": 4,
-        "mango_tin": 5,
-        "caramel_sauce": 1,
-        "berria_marination": 3,
-        "jarritos_lime": 1,
-        "jarritos_strawberry": 1,
-        "floor_gel": 1
-    },
-    "Birmingham": {
-        "tacos_1kg": 72,
-        "nachos_500g": 5,
-        "valentina": 1,
-        "habenaro": 1,
-        "apple_pie": 10,
-        "caramel_sauce": 1,
-        "wet_wipes": 2
-    }
-}
+INITIAL_ORDERS = {store: {} for store in STORES}
 
 # Live orders state
 ORDERS = {store: {item["id"]: 0 for item in ITEMS} for store in STORES}
