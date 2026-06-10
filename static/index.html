@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mucho Picante | Inventory & Order Management</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar no-print">
+        <div class="nav-brand">
+            <span class="fire-emoji">🌶️</span>
+            <div class="brand-text">
+                <h1>Mucho Picante</h1>
+                <p>Inventory Control Center</p>
+            </div>
+        </div>
+        
+        <div class="nav-actions">
+            <button id="btn-role-branch" class="nav-btn active" onclick="switchRole('branch')">
+                <i class="fa-solid fa-store"></i> Branch Ordering
+            </button>
+            <button id="btn-role-manager" class="nav-btn" onclick="switchRole('manager')">
+                <i class="fa-solid fa-chart-pie"></i> Manager Dashboard
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-container">
+        
+        <!-- SECTION: BRANCH LANDING PAGE (BRANCH SELECTION) -->
+        <section id="view-landing" class="view-section active no-print">
+            <div class="landing-card animate-fade">
+                <div class="landing-header">
+                    <span class="landing-logo">🌶️</span>
+                    <h2>Branch Requisition Login</h2>
+                    <p>Welcome to Mucho Picante. Select your branch location to access the stock ordering dashboard:</p>
+                </div>
+                <div id="branch-buttons-grid" class="branch-buttons-grid">
+                    <!-- Loaded dynamically in app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: LOGIN PAGE FOR MANAGER -->
+        <section id="view-login" class="view-section no-print">
+            <div class="login-card animate-fade">
+                <div class="login-header">
+                    <span class="login-lock-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <h2>Manager Authentication</h2>
+                    <p>Access is restricted to Mucho Picante administrative users.</p>
+                </div>
+                <form id="login-form" onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group">
+                        <label for="login-username"><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" id="login-username" required placeholder="Enter username (admin)" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password"><i class="fa-solid fa-key"></i> Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter password (muchopicante)" autocomplete="current-password">
+                    </div>
+                    <div class="login-actions">
+                        <button type="button" class="btn-cancel" onclick="cancelLogin()">
+                            <i class="fa-solid fa-arrow-left"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn-submit">
+                            <i class="fa-solid fa-lock-open"></i> Login
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECTION: BRANCH MANAGER VIEW -->
+        <section id="view-branch" class="view-section no-print">
+            <div class="section-header">
+                <div class="header-intro">
+                    <h2>Branch Requisition Form</h2>
+                    <p>Specify item quantities and submit your stock replenishment list.</p>
+                </div>
+                <div class="branch-header-actions">
+                    <span class="active-branch-badge"><i class="fa-solid fa-location-dot"></i> Branch: <span id="active-branch-name">-</span></span>
+                    <button class="back-btn-sm" onclick="logoutBranch()">
+                        <i class="fa-solid fa-right-from-bracket"></i> Change Branch
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories Tabs -->
+            <div id="category-tabs" class="category-tabs">
+                <button class="tab-btn active" onclick="filterCategory('All')">All Categories</button>
+                <!-- Loaded dynamically -->
+            </div>
+
+            <!-- Branch Ordering Grid -->
+            <div class="branch-grid-layout">
+                <div class="products-area">
+                    <div id="products-grid" class="products-grid">
+                        <!-- Loaded dynamically as cards -->
+                    </div>
+                </div>
+
+                <!-- Floating Order Summary Panel -->
+                <div class="order-summary-sidebar">
+                    <div class="summary-card">
+                        <h3><i class="fa-solid fa-receipt"></i> Order Summary</h3>
+                        <div class="summary-meta">
+                            <div><strong>Branch:</strong> <span id="summary-branch-name">-</span></div>
+                            <div><strong>Date:</strong> <span id="summary-date">-</span></div>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div id="summary-items-list" class="summary-items-list">
+                            <p class="empty-state">No items added to order yet. Adjust quantities on the left.</p>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-totals">
+                            <div class="total-row">
+                                <span>Unique Items:</span>
+                                <span id="summary-unique-count">0</span>
+                            </div>
+                            <div class="total-row highlight">
+                                <span>Total Quantities:</span>
+                                <span id="summary-total-qty">0</span>
+                            </div>
+                        </div>
+                        <button id="btn-submit-order" class="submit-order-btn" onclick="submitBranchOrder()">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Requisition
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MAIN MANAGER VIEW -->
+        <section id="view-manager" class="view-section no-print">
+            <!-- KPI Cards Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon color-red"><i class="fa-solid fa-warehouse"></i></div>
+                    <div class="kpi-details">
+                        <span class="kpi-label">Warehouse Stock Value</span>
+                        <span id="kpi-stock-val" class="kpi-val">£0.00</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-orange"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                    <div class="kpi-details">
+                        <span class="kpi-label">Total Branch Demand</span>
+                        <span id="kpi-total-demand" class="kpi-val">0 units</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-green"><i class="fa-solid fa-circle-exclamation"></i></div>
+                    <div class="kpi-details">
+                        <span class="kpi-label">Items to Procurement</span>
+                        <span id="kpi-procurement-count" class="kpi-val">0 products</span>
+                    </div>
+                </div>
+                <div class="kpi-card highlight-kpi">
+                    <div class="kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="kpi-details">
+                        <span class="kpi-label">Est. Procurement Cost</span>
+                        <span id="kpi-procurement-cost" class="kpi-val">£0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manager Section Header with Tab Controls -->
+            <div class="manager-controls">
+                <div class="manager-tabs">
+                    <button id="mgr-tab-combined" class="mgr-tab-btn active" onclick="switchManagerTab('combined')">
+                        <i class="fa-solid fa-table-cells"></i> Combined Stock Sheet
+                    </button>
+                    <button id="mgr-tab-storewise" class="mgr-tab-btn" onclick="switchManagerTab('storewise')">
+                        <i class="fa-solid fa-store-slash"></i> Store-wise Order Breakdown
+                    </button>
+                </div>
+                
+                <div class="manager-actions">
+                    <button class="action-btn invoice-btn" onclick="generateInvoice()">
+                        <i class="fa-solid fa-file-invoice"></i> Generate Invoice View
+                    </button>
+                    <button class="action-btn logout-mgr-btn" onclick="logoutManager()">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout Manager
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manager View: Combined Stock Sheet Tab -->
+            <div id="manager-tab-content-combined" class="manager-tab-content active">
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>Combined Stock Master Sheet</h3>
+                        <p class="table-subtitle"><i class="fa-solid fa-circle-info"></i> You can edit the <strong>Warehouse Stock</strong> inline. The deficits and invoice will recalculate instantly.</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Item Details</th>
+                                    <th>Price</th>
+                                    <th class="warehouse-header">Warehouse Stock</th>
+                                    <!-- Dynamic Branch Headers will load here -->
+                                    <th id="dynamic-branch-headers" style="display:none;"></th>
+                                    <th class="total-requested-header">Total Req.</th>
+                                    <th>Status</th>
+                                    <th class="procure-header">New Order Req.</th>
+                                    <th class="cost-header">Procurement Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody id="combined-stock-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manager View: Store-wise Order Breakdown Tab -->
+            <div id="manager-tab-content-storewise" class="manager-tab-content">
+                <div class="storewise-layout">
+                    <!-- Sidebar list of stores -->
+                    <div class="storewise-sidebar">
+                        <h4>Select Branch</h4>
+                        <div id="storewise-list" class="storewise-list">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                    <!-- Detailed list for the selected store -->
+                    <div class="storewise-details">
+                        <div class="table-card">
+                            <div class="table-header">
+                                <h3 id="storewise-detail-title">Branch Order Details</h3>
+                                <p class="table-subtitle">Itemized requisition sheet submitted by this branch.</p>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="store-details-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item Details</th>
+                                            <th>Packaging</th>
+                                            <th>Unit Price</th>
+                                            <th>Order Qty</th>
+                                            <th>Total Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="storewise-details-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="tfoot-highlight">
+                                            <td colspan="3">Total Order Valuation</td>
+                                            <td id="storewise-total-qty">0</td>
+                                            <td id="storewise-total-val">£0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: INVOICE PRINT VIEW (Hides rest of page during print mode) -->
+        <section id="view-invoice" class="invoice-container">
+            <div class="invoice-card">
+                <!-- Back buttons (hidden on print) -->
+                <div class="invoice-toolbar no-print">
+                    <button class="back-btn" onclick="closeInvoice()">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                    <button class="print-btn" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Print Requisition Invoice
+                    </button>
+                </div>
+
+                <!-- Invoice Document -->
+                <div class="invoice-document" id="invoice-print-area">
+                    <div class="invoice-header">
+                        <div class="invoice-brand">
+                            <span class="invoice-logo">🌶️</span>
+                            <div>
+                                <h2>Mucho Picante Ltd</h2>
+                                <p>Central Requisition Office</p>
+                                <p class="invoice-address">124 Spicy Avenue, Leicester, LE1 5MP</p>
+                            </div>
+                        </div>
+                        <div class="invoice-meta">
+                            <div class="invoice-title">PURCHASE REQUISITION</div>
+                            <p><strong>Requisition No:</strong> <span id="inv-no">MP-2026-9042</span></p>
+                            <p><strong>Date:</strong> <span id="inv-date">10/06/2026</span></p>
+                            <p><strong>Status:</strong> <span class="badge-pending">PENDING APPROVAL</span></p>
+                        </div>
+                    </div>
+
+                    <div class="invoice-details-grid">
+                        <div class="details-col">
+                            <strong>Requesting Department:</strong>
+                            <p>Mucho Picante Warehouse Central</p>
+                            <p>Contact: manager@muchopicante.co.uk</p>
+                        </div>
+                        <div class="details-col">
+                            <strong>Delivery Destination:</strong>
+                            <p>Mucho Picante Central Hub</p>
+                            <p>Unit 4, Trade Park, Leicester</p>
+                        </div>
+                    </div>
+
+                    <div class="invoice-table-wrapper">
+                        <table class="invoice-table-sheet">
+                            <thead>
+                                <tr>
+                                    <th>Product Details</th>
+                                    <th>Packaging</th>
+                                    <th class="align-right">Unit Price</th>
+                                    <th class="align-right">Quantity Required</th>
+                                    <th class="align-right">Total Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoice-items-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="invoice-totals-wrapper">
+                        <table class="invoice-totals-sheet">
+                            <tr>
+                                <td>Subtotal:</td>
+                                <td id="inv-subtotal" class="align-right">£0.00</td>
+                            </tr>
+                            <tr>
+                                <td>VAT (20%):</td>
+                                <td id="inv-vat" class="align-right">£0.00</td>
+                            </tr>
+                            <tr class="grand-total-row">
+                                <td>Grand Total:</td>
+                                <td id="inv-grand-total" class="align-right">£0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="invoice-footer">
+                        <p class="invoice-terms">Notes: This is a compiled replenishment order based on the aggregated deficits across all branches after offsetting warehouse stock reserves.</p>
+                        
+                        <div class="invoice-signatures">
+                            <div class="signature-box">
+                                <div class="sig-line"></div>
+                                <p>Prepared By: Warehouse Manager</p>
+                            </div>
+                            <div class="signature-box">
+                                <div class="sig-line"></div>
+                                <p>Approved By: Operations Director</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer no-print">
+        <p>&copy; 2026 Mucho Picante Restaurant Group. Built for internal demonstration purposes.</p>
+    </footer>
+
+    <!-- App Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
